@@ -14,6 +14,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+import { dependenciesReady } from "../scripts/launch.mjs";
 import {
   openRunning,
   signIn,
@@ -26,6 +27,25 @@ function scratch(t) {
   t.after(() => rmSync(path, { force: true, recursive: true }));
   return path;
 }
+
+test("setup detects a lockfile-only update to a runtime dependency", (t) => {
+  const root = scratch(t);
+  const entry = "node_modules/tar";
+  const packages = {
+    "": { name: "example" },
+    "node_modules/formatter": { dev: true },
+    "node_modules/accelerator": { optional: true },
+    [entry]: { version: "8.1.9" },
+  };
+  writeFileSync(join(root, "package-lock.json"), JSON.stringify({ packages }));
+  mkdirSync(join(root, entry), { recursive: true });
+  const installed = join(root, entry, "package.json");
+  assert.equal(dependenciesReady(root), false);
+  writeFileSync(installed, JSON.stringify({ version: "7.5.24" }));
+  assert.equal(dependenciesReady(root), false);
+  writeFileSync(installed, JSON.stringify({ version: "8.1.9" }));
+  assert.equal(dependenciesReady(root), true);
+});
 
 test(
   "The Windows shortcut starts the local app and respects another installation",

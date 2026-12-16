@@ -38,14 +38,19 @@ function npm(...args) {
   runNode([cli, ...args], "npm");
 }
 
-function ensureDependencies() {
+export function dependenciesReady(directory = root) {
   const read = (file) => JSON.parse(readFileSync(file, "utf8"));
-  const { dependencies } = read(join(root, "package.json"));
-  const ready = Object.entries(dependencies).every(([name, version]) => {
-    const file = join(root, "node_modules", name, "package.json");
-    return existsSync(file) && read(file).version === version;
+  const { packages } = read(join(directory, "package-lock.json"));
+  // A lockfile update can change a transitive dependency on its own.
+  return Object.entries(packages).every(([path, pkg]) => {
+    if (!path || pkg.dev || pkg.optional || pkg.devOptional) return true;
+    const file = join(directory, path, "package.json");
+    return existsSync(file) && read(file).version === pkg.version;
   });
-  if (!ready) {
+}
+
+function ensureDependencies() {
+  if (!dependenciesReady()) {
     console.log(
       "Installing MailDates dependencies in the application folder...",
     );
@@ -151,9 +156,11 @@ async function main() {
   runNode(["src/server.ts", "--open"], "MailDates");
 }
 
-try {
-  await main();
-} catch (e) {
-  console.error("\n" + e.message);
-  process.exitCode = 1;
+if (import.meta.main) {
+  try {
+    await main();
+  } catch (e) {
+    console.error("\n" + e.message);
+    process.exitCode = 1;
+  }
 }

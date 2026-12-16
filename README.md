@@ -25,7 +25,7 @@ Check your PC, download MailDates, review the certificate prompt and set up auto
 
 https://github.com/user-attachments/assets/12b9f182-18f6-4e22-9f09-2601b5ace624
 
-[Download the narrated MP4](https://github.com/M-Colley/MailDates/releases/download/v1.0.0/01-install.mp4) · [Transcript](guide/videos/README.md#install-on-windows) · [Captions](guide/videos/01-install.vtt)
+[Download the narrated MP4](https://github.com/M-Colley/MailDates/releases/download/v1.0.1/01-install.mp4) · [Transcript](guide/videos/README.md#install-on-windows) · [Captions](guide/videos/01-install.vtt)
 
 <details>
 <summary>Watch the steps here without sound</summary>
@@ -40,7 +40,7 @@ Install the manifest, open the pane and learn how to turn off automatic startup.
 
 https://github.com/user-attachments/assets/81c2c344-ed09-494b-a806-6bd6a92943aa
 
-[Download the narrated MP4](https://github.com/M-Colley/MailDates/releases/download/v1.0.0/02-outlook.mp4) · [Transcript](guide/videos/README.md#add-the-outlook-button) · [Captions](guide/videos/02-outlook.vtt)
+[Download the narrated MP4](https://github.com/M-Colley/MailDates/releases/download/v1.0.1/02-outlook.mp4) · [Transcript](guide/videos/README.md#add-the-outlook-button) · [Captions](guide/videos/02-outlook.vtt)
 
 <details>
 <summary>Watch the steps here without sound</summary>
@@ -55,7 +55,7 @@ Review two deadlines and a workshop, save the group, change the meeting time and
 
 https://github.com/user-attachments/assets/0134dbb5-63f8-47e0-a4a0-36a72103e7cc
 
-[Download the narrated MP4](https://github.com/M-Colley/MailDates/releases/download/v1.0.0/03-calendar.mp4) · [Transcript](guide/videos/README.md#from-email-to-ics) · [Captions](guide/videos/03-calendar.vtt)
+[Download the narrated MP4](https://github.com/M-Colley/MailDates/releases/download/v1.0.1/03-calendar.mp4) · [Transcript](guide/videos/README.md#from-email-to-ics) · [Captions](guide/videos/03-calendar.vtt)
 
 <details>
 <summary>Watch the steps here without sound</summary>
@@ -90,7 +90,7 @@ If you prefer a graphical Git client, clone the repository with [GitHub Desktop]
 <details>
 <summary>Download a ZIP instead</summary>
 
-Download [MailDates for Windows x64](https://github.com/M-Colley/MailDates/releases/download/v1.0.0/MailDates-Windows-x64.zip) and extract the entire archive to a permanent private folder. Open **Enable Outlook add-in.cmd** there. Windows may retain an internet-origin mark on downloaded files. If PowerShell blocks a script, consult your administrator. A Git clone is the recommended route where permitted.
+Download [MailDates for Windows x64](https://github.com/M-Colley/MailDates/releases/download/v1.0.1/MailDates-Windows-x64.zip) and extract the entire archive to a permanent private folder. Open **Enable Outlook add-in.cmd** there. Windows may retain an internet-origin mark on downloaded files. If PowerShell blocks a script, consult your administrator. A Git clone is the recommended route where permitted.
 
 </details>
 
@@ -108,7 +108,9 @@ Wait for **MailDates is running in the background**. The setup window shows the 
 
 1. Open [Microsoft's Outlook add-in manager](https://aka.ms/olksideload) in a browser. Sign in with the same mailbox. Choose **My add-ins**, then scroll to **Custom Addins**.
 2. Choose **Add a custom add-in → Add from File**. Select [manifest.xml](manifest.xml) in the local project folder. Review the Outlook prompt and confirm the installation. See [Microsoft's illustrated instructions](https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/sideload-outlook-add-ins-for-testing#sideload-manually).
-3. Open a received email. Look under **Apps** for **MailDates** and choose **Find dates**. Check the subject in the pane. Use **Reload email** after switching messages.
+3. Open a received email. Choose **Apps → MailDates**. The pane loads the current message automatically. Check the subject, then choose **Find dates**. Use **Reload email** after switching messages or if Outlook is still starting.
+
+The pane uses the Outlook item's creation date as its editable **Reference date**. If the email mentions “tomorrow” or “next Friday”, check that date before finding events. The browser's **Use Outlook selection** command reads the received date from classic Outlook.
 
 **On future sign-ins**, open Outlook and use the button. No terminal, separate model server or manual model loading is required. The helper remains available after Outlook closes. To check it, open [the local status page](http://127.0.0.1:3442/health). Both `background` and `https` should read `true`.
 
@@ -214,6 +216,7 @@ The service listens on IPv4 loopback. It checks the browser origin, host, reques
 | No browser tab opens | Check the launcher for errors. Open [the local page](http://127.0.0.1:3442/) manually. If port 3442 is occupied, check for another running copy. |
 | MailDates cannot find the selected email | Select one received email in the default account in classic Outlook. In new Outlook, use the pane or paste the message. |
 | The calendar connection fails | Open classic Outlook and confirm the default mailbox. Verify that the account in the pane matches. Check whether your organisation permits local PowerShell scripts. |
+| Outlook is still loading | Choose **Reload email** once Outlook is ready. A delayed connection preserves any text you typed. Choosing **Reload email** replaces the form with the open message. |
 | The pane is blank or missing | Check [helper status](http://127.0.0.1:3442/health), [the HTTPS pane](https://localhost:3443/taskpane.html), certificate trust, the mailbox and the add-in policy. Use the browser while you investigate. |
 | Automatic startup stopped working | Check that **MailDates** is enabled in Windows Startup apps, Node.js and the project folder have stayed in place, and your organisation permits Windows Script Host. Run setup again to repair the helper or renew an expiring certificate. |
 | A save failed partway through | Check Outlook for saved entries before retrying. Reuse the same group, calendar and unchanged event details to reduce duplicates. |
@@ -221,7 +224,7 @@ The service listens on IPv4 loopback. It checks the browser origin, host, reques
 
 ## Update or remove MailDates
 
-For an update, close any foreground launcher or run **Disable automatic startup.cmd** and keep the certificate. In a clean Git checkout, run `git pull --ff-only`. Run **Enable Outlook add-in.cmd** again to restart automatic startup. Keep the same folder to retain the model and group index.
+For an update, close any foreground launcher or run **Disable automatic startup.cmd** and keep the certificate. In a clean Git checkout, run `git pull --ff-only`. Run **Enable Outlook add-in.cmd** again to refresh dependencies and restart automatic startup. Keep the same folder to retain the model and group index. The upgrade from 1.0.0 to 1.0.1 keeps the same mailbox button and permissions. Close and reopen the pane to load the update.
 
 To uninstall, remove MailDates in Outlook's add-in manager. Run **Disable automatic startup.cmd** in the original project folder. Choose **Y** when asked to remove the trusted certificate. This stops the helper, removes the Startup shortcut and removes this installation's certificate and key. Back up any group information you need before deleting the local folder. Saved Outlook appointments remain in place.
 

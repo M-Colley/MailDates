@@ -162,13 +162,55 @@ test(
     await p.route("https://appsforoffice.microsoft.com/**", (route) =>
       route.fulfill({
         contentType: "application/javascript",
-        body: "window.Office={onReady:async()=>({host:'Outlook'}),HostType:{Outlook:'Outlook'},CoercionType:{Text:1},AsyncResultStatus:{Succeeded:1},context:{mailbox:{item:{subject:'Committee calendar',internetMessageId:'id',dateTimeCreated:new Date(),body:{getAsync:(_,cb)=>cb({status:1,value:'Meeting on 12 January'})}},userProfile:{emailAddress:'user@example.invalid'}}}};",
+        body: `
+          const host = { host: 'Outlook' };
+          let pending;
+          window.Office = {
+            onReady() {
+              if (location.search !== '?slow') return Promise.resolve(host);
+              return pending ??= new Promise(resolve => {
+                window.finishOffice = () => resolve(host);
+              });
+            },
+            HostType: { Outlook: 'Outlook' },
+            CoercionType: { Text: 1 },
+            AsyncResultStatus: { Succeeded: 1 },
+            context: { mailbox: {
+              item: {
+                subject: 'Committee calendar',
+                internetMessageId: 'id',
+                dateTimeCreated: new Date(2027, 0, 6),
+                body: { getAsync: (_, cb) => cb({status: 1, value: 'Meeting on 12 January'}) },
+              },
+              userProfile: { emailAddress: 'user@example.invalid' },
+            }},
+          };`,
       }),
     );
     await p.goto(origin + "/taskpane.html");
     await p.waitForSelector("textarea");
     assert.equal(await p.inputValue("textarea"), "Meeting on 12 January");
+    assert.equal(
+      await p.getByLabel("Reference date").inputValue(),
+      "2027-01-06",
+    );
     await photo("pane");
+
+    // Advance the startup timeout without a real six-second delay.
+    await p.clock.install();
+    await p.goto(origin + "/taskpane.html?slow");
+    await p.waitForFunction(() => typeof window.finishOffice === "function");
+    await p.clock.fastForward(6100);
+    const alert = p.getByRole("alert");
+    await alert.waitFor();
+    assert.match(await alert.innerText(), /Reload email/);
+    await p.fill("textarea", "Manual entry");
+    await p.evaluate(() => window.finishOffice());
+    assert.equal(await p.inputValue("textarea"), "Manual entry");
+    await click("load");
+    await p.waitForSelector("textarea");
+    assert.equal(await p.inputValue("textarea"), "Meeting on 12 January");
+    assert.equal(await alert.isVisible(), false);
     assert.deepEqual(errors, []);
   },
 );

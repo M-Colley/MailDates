@@ -1,6 +1,6 @@
 {
   "name": "maildates",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Turn one Outlook email into reviewed local calendar entries.",
@@ -37,5 +37,10 @@
     "prettier": "3.10.3",
     "sharp": "0.35.6",
     "typescript": "7.0.2"
+  },
+  "overrides": {
+    "cmake-js": {
+      "tar": "8.1.9"
+    }
   }
 }

@@ -107,8 +107,7 @@ let saved: Result,
   includeLocations = true;
 let working = "",
   message = "",
-  error = "",
-  officeReady = false;
+  error = "";
 let abort: AbortController | undefined;
 let expanded = -1;
 async function call<T>(req: Request, signal?: AbortSignal): Promise<T> {
@@ -154,7 +153,8 @@ function mailPane() {
 ${!pane ? '<p class="small">Select a message in classic Outlook, or paste the email below.</p>' : ""}
 ${input("subject", "Subject", mail.subject, "text", 1000)}
 <label>Message<textarea data-key="body" rows="8" maxlength="300000" placeholder="Paste the email with dates and deadlines here…" spellcheck="false">${html(mail.body)}</textarea></label>
-<div class="pair align">${input("received", "Received", mail.received, "date")}${btn("clear", "Clear", "x", "link")}</div>
+<div class="pair align">${input("received", pane ? "Reference date" : "Received", mail.received, "date")}${btn("clear", "Clear", "x", "link")}</div>
+${pane ? '<p class="small">Check the reference date for phrases like “tomorrow”. Outlook supplies the item creation date.</p>' : ""}
 </section>
 ${errorBox()}
 <div class="foot">${btn("extract", "Find dates", "calendar-days", "main")}<div class="meta">${icon("shield-check")}<span>${html(data.modelName ?? "The local model")} runs on this computer. The model receives no attachments.</span></div></div>`;
@@ -300,16 +300,47 @@ function updateActions() {
           : !included.size;
 }
 
+async function waitForOutlook() {
+  if (typeof Office === "undefined" || typeof Office.onReady !== "function")
+    throw Error(
+      "Office.js could not load. Reopen MailDates in Outlook or paste the email below.",
+    );
+  let timer: number | undefined;
+  try {
+    const host = await Promise.race([
+      Office.onReady(),
+      new Promise<never>((_, reject) => {
+        timer = window.setTimeout(
+          () =>
+            reject(
+              Error(
+                "Outlook is still loading. Choose Reload email to retry or paste the email below.",
+              ),
+            ),
+          6000,
+        );
+      }),
+    ]);
+    if (host?.host !== Office.HostType.Outlook)
+      throw Error("Open MailDates from a received email in Outlook.");
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 async function loadMail() {
   if (!pane) {
     mail = await call({ action: "message" });
     return;
   }
-  if (!officeReady)
+  // A late Office.js response must not overwrite text entered after a timeout.
+  // Each explicit reload checks readiness again and reads the current item.
+  await waitForOutlook();
+  const item = Office.context.mailbox.item as Office.MessageRead | null;
+  if (!item?.body)
     throw Error(
-      "Open this pane from an email in Outlook. You can also paste a message here.",
+      "Select a received email in Outlook, then choose Reload email.",
     );
-  const item = Office.context.mailbox.item as Office.MessageRead;
   const body = await new Promise<string>((resolve, reject) =>
     item.body.getAsync(Office.CoercionType.Text, (r) =>
       r.status === Office.AsyncResultStatus.Succeeded
@@ -631,14 +662,7 @@ async function start() {
     data = await call({ action: "status" });
     if (!data.installed)
       throw Error("Run Start MailDates to install the local model.");
-    if (pane && typeof Office !== "undefined") {
-      const host = await Promise.race([
-        Office.onReady(),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000)),
-      ]);
-      officeReady = !!host && host.host === Office.HostType.Outlook;
-      if (officeReady) await loadMail();
-    }
+    if (pane) await loadMail();
   });
 }
 void start();
