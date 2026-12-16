@@ -1,0 +1,40 @@
+{
+  "name": "maildates",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn one Outlook email into reviewed local calendar entries.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "model": "node scripts/model.mjs",
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts test/*.test.mjs",
+    "check": "tsc --noEmit",
+    "format": "prettier --write src scripts test public/*.css"
+  },
+  "dependencies": {
+    "@esbuild/win32-x64": "0.28.2",
+    "@js-temporal/polyfill": "0.5.1",
+    "@node-llama-cpp/win-x64": "3.22.4",
+    "chrono-node": "2.10.3",
+    "esbuild": "0.28.2",
+    "ical-generator": "11.1.4",
+    "lucide": "1.93.0",
+    "node-llama-cpp": "3.22.4",
+    "office-addin-dev-certs": "3.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/office-js": "1.0.618",
+    "@typescript/typescript-win32-x64": "7.0.2",
+    "playwright": "1.66.0",
+    "prettier": "3.10.3",
+    "sharp": "0.35.6",
+    "typescript": "7.0.2"
+  }
+}

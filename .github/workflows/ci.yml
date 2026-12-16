@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows x64 · Node ${{ matrix.node }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install CPU dependencies
+        run: npm ci --omit=optional --ignore-scripts --no-audit --no-fund
+
+      - run: npm run build
+      - run: npm run check
+
+      - name: Check Outlook permissions and bundled resources
+        shell: pwsh
+        run: |
+          [xml]$manifest = Get-Content -LiteralPath manifest.xml -Raw
+          if ($manifest.OfficeApp.Permissions -cne 'ReadItem') {
+            throw 'The Outlook pane requires read-only access to the active message.'
+          }
+          $urls = $manifest.SelectNodes('//@DefaultValue[starts-with(., "https:") or starts-with(., "http:")]')
+          if ($urls.Value -notcontains 'https://localhost:3443/taskpane.html') {
+            throw 'Missing task pane URL.'
+          }
+          foreach ($url in $urls.Value) {
+            $uri = [uri]$url
+            if ($uri.GetLeftPart([UriPartial]::Authority) -ne 'https://localhost:3443') {
+              throw "Unexpected manifest origin in $url"
+            }
+            $file = if ($uri.AbsolutePath -eq '/') { 'index.html' } else { $uri.AbsolutePath.TrimStart('/') }
+            if (!(Test-Path -LiteralPath (Join-Path public $file) -PathType Leaf)) {
+              throw "Missing manifest resource $file"
+            }
+          }
+
+      - name: Test with Edge and a simulated mailbox
+        env:
+          MAILDATES_BROWSER: msedge
+        run: npm test

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 32 32">
+  <title>MailDates</title>
+  <rect x="1" y="4" width="30" height="27" rx="6" fill="#142b32"/>
+  <path d="M4 12V10Q4 7 7 7H25Q28 7 28 10V12Z" fill="#e5683d"/>
+  <path d="M4 15H28V25Q28 28 25 28H7Q4 28 4 25Z" fill="#fffbf5"/>
+  <path d="M4 15L16 23L28 15" stroke="#142b32" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M10 2V8M22 2V8" stroke="#142b32" stroke-width="4" stroke-linecap="round"/>
+</svg>
