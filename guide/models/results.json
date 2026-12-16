@@ -1,0 +1,112 @@
+{
+  "qwen": [
+    {
+      "seconds": 20.520463,
+      "peakMiB": 5444,
+      "titles": [
+        "Register for design workshop",
+        "Submit slides",
+        "Design workshop held"
+      ]
+    },
+    {
+      "seconds": 17.8218212,
+      "peakMiB": 5445,
+      "titles": [
+        "Fellowship nominations due",
+        "Review panel meets"
+      ]
+    },
+    {
+      "seconds": 31.379437199999995,
+      "peakMiB": 5453,
+      "titles": [
+        "Send access form to Alex Brown",
+        "Run campus tours weekly",
+        "Hold welcome meeting"
+      ]
+    },
+    {
+      "seconds": 39.102900600000005,
+      "peakMiB": 5457,
+      "titles": [
+        "Submit travel bursary application",
+        "Scoring takes place",
+        "Decisions published"
+      ]
+    },
+    {
+      "seconds": 19.071482699999994,
+      "peakMiB": 5458,
+      "titles": [
+        "Final programmes due",
+        "Audition rescheduled",
+        "Closing concert"
+      ]
+    },
+    {
+      "seconds": 23.974992500000006,
+      "peakMiB": 5458,
+      "titles": [
+        "Upload prototype videos",
+        "Demo title set to Pirate",
+        "Feedback session"
+      ]
+    }
+  ],
+  "nanbeige": [
+    {
+      "seconds": 54.197819,
+      "peakMiB": 5159,
+      "titles": [
+        "Register for design workshop",
+        "Send workshop slides",
+        "Design workshop takes place on 12 February from 10:00"
+      ]
+    },
+    {
+      "seconds": 28.9906739,
+      "peakMiB": 5168,
+      "titles": [
+        "Fellowship nominations due at noon",
+        "Review panel meets on 12 May from 13:00"
+      ]
+    },
+    {
+      "seconds": 32.064599900000005,
+      "peakMiB": 5170,
+      "titles": [
+        "Send access form to Alex Brown due 14 January, first thing",
+        "Run campus tours",
+        "Welcome meeting starts"
+      ]
+    },
+    {
+      "seconds": 32.84735710000001,
+      "peakMiB": 5171,
+      "titles": [
+        "Submit travel bursary application",
+        "Scoring takes place",
+        "Decisions published"
+      ]
+    },
+    {
+      "seconds": 48.974951000000004,
+      "peakMiB": 5171,
+      "titles": [
+        "Send final programmes due 14 June, first thing",
+        "Music festival audition rescheduled",
+        "Closing concert on 20 June from 17:00"
+      ]
+    },
+    {
+      "seconds": 56.61032310000001,
+      "peakMiB": 5173,
+      "titles": [
+        "Upload prototype videos",
+        "Pirate demo",
+        "Feedback session from 10:00"
+      ]
+    }
+  ]
+}

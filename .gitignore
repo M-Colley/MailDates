@@ -1,5 +1,5 @@
 node_modules/
-models/
+/models/
 data/
 public/app.js
 public/index.html

@@ -30,6 +30,10 @@ test("titles stay readable if the date or time changes later", () => {
     " by 9am",
     " from January 15",
     " by 12:00",
+    " at noon",
+    " on 12 May from 13:00 to 14:30",
+    " on 12 May from 13:00",
+    " weekly",
   ]) {
     assert.equal(
       fromAnchors([anchor], ["Submit applications" + suffix])[0].title,

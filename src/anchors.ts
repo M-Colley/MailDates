@@ -62,6 +62,8 @@ function candidates(line: string, ref: Date): Hit[] {
   let clean = line
     .replace(/[*_#\u00a0]/g, " ")
     .replace(/,(\s*)12(?=\s+noon\b)/gi, "$1at ")
+    // Prevent "14 June, first thing" from being parsed as "June first".
+    .replace(/\bfirst\s+thing\b/gi, (s) => "promptly".padEnd(s.length))
     // Chrono distinguishes the month from the modal verb only after "in".
     .replace(/\b(?:early|mid|late|by|during)(?:\s+|-)(?=May\b)/gi, (s) =>
       "in ".padStart(s.length),

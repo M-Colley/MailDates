@@ -3,6 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { ensureModel } from "./model.mjs";
+import {
+  openRunning,
+  signIn,
+  startBackground,
+  stopBackground,
+} from "./startup.mjs";
 
 const root = dirname(import.meta.dirname);
 const nodeHelp =
@@ -47,59 +53,80 @@ function ensureDependencies() {
   }
 }
 
-async function enable() {
-  console.log(`The Outlook pane needs a trusted HTTPS connection to this computer.
-Microsoft's office-addin-dev-certs tool will reuse a valid development
-certificate or install "Developer CA for Microsoft Office Add-ins" in
-Trusted Root Certification Authorities for your Windows user account.
-
-This trust applies to applications using your Windows certificate store.
-The tool may replace an invalid Office development certificate shared
-by other local add-ins. It stores the localhost certificate and private
-key in %USERPROFILE%\\.office-addin-dev-certs. Keep the key private.
-New certificates last 30 days. Run this setup again to renew them.
-
-You can use Start MailDates in a browser without installing a certificate.
-The Outlook add-in still requires a separate manual installation.\n`);
+async function confirm(question) {
   if (!process.stdin.isTTY)
-    throw new Error("Run Enable Outlook add-in.cmd in an interactive window.");
+    throw new Error("Run this command in an interactive window.");
   const prompt = createInterface({
     input: process.stdin,
     output: process.stdout,
   });
-  let answer;
   try {
-    answer = await prompt.question(
-      "Allow certificate setup for this Windows user? [y/N] ",
-    );
+    const answer = await prompt.question(question + " [y/N] ");
+    return /^y(es)?$/i.test(answer.trim());
   } finally {
     prompt.close();
   }
-  if (!/^y(es)?$/i.test(answer.trim())) {
-    console.log("Cancelled. Certificate settings are unchanged.");
+}
+
+async function prepare() {
+  ensureDependencies();
+  await ensureModel();
+  npm("run", "build");
+}
+
+async function enable() {
+  console.log(`MailDates will install its dependencies and local model in this folder.
+It will trust a dedicated five-year localhost certificate for your Windows
+account. Protect the private key stored in the data folder.
+
+MailDates will start in the background now and at each Windows sign-in.
+The MailDates shortcut in your Startup folder launches a local service
+with access to your Outlook profile. The model loads only on demand.
+Keep this folder in a trusted location. To stop the service and remove
+the shortcut, use Disable automatic startup.cmd.
+
+You can use Start MailDates.cmd for browser access without this setup.
+The Outlook add-in requires one manual installation.\n`);
+  if (
+    !(await confirm("Set up the certificate and start MailDates at sign-in?"))
+  ) {
+    console.log("Cancelled. No settings changed.");
     return;
   }
-  ensureDependencies();
-  const certs = await import("office-addin-dev-certs");
-  await certs.ensureCertificatesAreInstalled();
-  if (!certs.verifyCertificates()) {
-    throw new Error(
-      "Windows could not verify the Office development certificate.",
-    );
-  }
+  await stopBackground();
+  await prepare();
+  const { installCertificate } = await import("./certificate.mjs");
+  await installCertificate();
+  await startBackground();
   console.log(`
-1. Close any running MailDates server. Open Start MailDates.cmd and keep it running.
-2. Visit https://aka.ms/olksideload and sign in to the Outlook account you use.
-3. Under My add-ins, find Custom Addins. Choose Add a custom add-in, then Add from File.
-4. Select this file and confirm installation in Outlook.
+MailDates is running in the background. You can close this window.
+
+1. Visit https://aka.ms/olksideload and sign in to the Outlook account you use.
+2. Under My add-ins, find Custom Addins. Choose Add a custom add-in, then Add from File.
+3. Select this file and confirm installation in Outlook.
 
    ${join(root, "manifest.xml")}
 
-5. Open an email in Outlook. In Apps, choose MailDates and select Find dates.
+4. Open an email in Outlook. In Apps, choose MailDates and select Find dates.
    If your organisation restricts custom add-ins, use the browser instead.
 
 Microsoft's instructions
 https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/sideload-outlook-add-ins-for-testing`);
+}
+
+async function disable() {
+  signIn("remove");
+  console.log("Automatic startup is disabled.");
+  await stopBackground();
+  console.log("MailDates has stopped.");
+  if (await confirm("Also remove this copy's trusted MailDates certificate?")) {
+    const { removeCertificate } = await import("./certificate.mjs");
+    console.log(
+      (await removeCertificate())
+        ? "Certificate removed."
+        : "No MailDates certificate found.",
+    );
+  }
 }
 
 async function main() {
@@ -111,11 +138,13 @@ async function main() {
     (major === 24 && minor < 12)
   )
     throw new Error(nodeHelp);
-  if (process.argv[2] === "--enable") return enable();
+  if (process.argv.length === 3 && process.argv[2] === "--enable")
+    return enable();
+  if (process.argv.length === 3 && process.argv[2] === "--disable")
+    return disable();
   if (process.argv.length > 2) throw new Error("Unexpected launcher argument.");
-  ensureDependencies();
-  await ensureModel();
-  npm("run", "build");
+  if (await openRunning()) return;
+  await prepare();
   console.log(
     "Keep this window open while using MailDates. Press Ctrl+C to stop.",
   );

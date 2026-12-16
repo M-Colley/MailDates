@@ -83,7 +83,12 @@ type Pick = Draft & { evidence?: string; selected: boolean };
 type Cal = { id: string; name: string; isDefault: boolean };
 let mail = emptyMail(),
   view: View = "home",
-  data: { groups: Group[]; installed: boolean; zone: string } = {
+  data: {
+    groups: Group[];
+    installed: boolean;
+    zone: string;
+    modelName?: string;
+  } = {
     groups: [],
     installed: false,
     zone: "",
@@ -152,7 +157,7 @@ ${input("subject", "Subject", mail.subject, "text", 1000)}
 <div class="pair align">${input("received", "Received", mail.received, "date")}${btn("clear", "Clear", "x", "link")}</div>
 </section>
 ${errorBox()}
-<div class="foot">${btn("extract", "Find dates", "calendar-days", "main")}<div class="meta">${icon("shield-check")}<span>Qwen3 4B runs on this computer. The model receives no attachments.</span></div></div>`;
+<div class="foot">${btn("extract", "Find dates", "calendar-days", "main")}<div class="meta">${icon("shield-check")}<span>${html(data.modelName ?? "The local model")} runs on this computer. The model receives no attachments.</span></div></div>`;
 }
 function review() {
   return `<button class="link back" data-act="home">${icon("arrow-left")} Email</button>
@@ -228,12 +233,12 @@ function exportView() {
  <section class="events">${saved.events.map((s, i) => card(s, i)).join("") || "<p>No eligible appointments remain in this calendar.</p>"}</section>
  <section class="panel form"><h2>${icon("file-down")} Share a copy</h2>
  ${option("includeLocations", "Include locations", includeLocations)}${option("includeNotes", "Include event notes", includeNotes)}
- <p class="small">Review these fields for private details. Recipients and attachments are excluded.</p>
+ <p class="small">Check the group name, titles and locations for names or private details. Recipients and attachments are excluded.</p>
  </section>${errorBox()}<div class="foot">${btn("download", "Download ICS", "download", "main")}<p class="small">The file captures the events at export time. Export again after further edits.</p></div>`;
 }
 function draw() {
   const busy = working
-    ? `<section class="empty panel wait" role="status">${icon("loader-circle")}<h2>${html(working)}</h2>${abort ? `<p>Qwen3 4B is reading this email on your CPU. Longer messages may take a few minutes.</p>${btn("cancel", "Cancel", "x")}` : ""}</section>`
+    ? `<section class="empty panel wait" role="status">${icon("loader-circle")}<h2>${html(working)}</h2>${abort ? `<p>${html(data.modelName ?? "The local model")} is reading this email on your CPU. Longer messages may take a few minutes.</p>${btn("cancel", "Cancel", "x")}` : ""}</section>`
     : "";
   app.innerHTML = `<header><div class="brand"><img src="/icons/icon-64.png" width="34" height="34" alt="">MailDates</div><span class="local">${icon("cpu")} On device</span></header>
  <nav aria-label="MailDates"><button class="${view === "home" || view === "review" ? "current" : ""}" data-act="home">${icon("mail")} Email</button><button data-act="history" class="${view === "history" || view === "export" ? "current" : ""}">${icon("history")} Saved groups</button></nav>

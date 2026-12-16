@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { extract, installed } from "./model.ts";
+import { extract, installed, activeModel } from "./model.ts";
 import { makeIcs, type Saved } from "./ics.ts";
 import { windowsCall } from "./windows/outlook.mjs";
 
@@ -106,7 +106,12 @@ export function service(
     const data = args.data;
     switch (data.action) {
       case "status":
-        return { zone, installed: installed(), groups: history() };
+        return {
+          zone,
+          installed: installed(),
+          modelName: activeModel.name,
+          groups: history(),
+        };
       case "message":
         return outlook({ action: "message" });
       case "calendars":

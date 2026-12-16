@@ -1,0 +1,63 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:04.079
+After the Windows setup, add the MailDates button to
+your mailbox.
+
+00:00:04.079 --> 00:00:07.135
+This lets you open the app next to a received email.
+
+00:00:07.667 --> 00:00:09.814
+Open the Microsoft link shown here.
+
+00:00:09.814 --> 00:00:11.102
+Use the same mailbox.
+
+00:00:11.102 --> 00:00:14.046
+Choose My add-ins, then scroll to Custom Addins.
+
+00:00:14.046 --> 00:00:17.481
+If the option is missing, check with your
+administrator.
+
+00:00:18.000 --> 00:00:21.000
+Choose Add a custom add-in, then Add from File.
+
+00:00:21.000 --> 00:00:25.660
+Select the manifest XML file in the project folder and
+review the prompt.
+
+00:00:26.200 --> 00:00:28.571
+From now on, just open classic Outlook.
+
+00:00:28.571 --> 00:00:32.400
+Select a received message, then open Apps and choose
+MailDates.
+
+00:00:32.400 --> 00:00:34.649
+Choose Find dates when you are ready.
+
+00:00:35.200 --> 00:00:37.356
+Check the subject and date in the pane.
+
+00:00:37.356 --> 00:00:42.497
+If you switch to another email, select Reload email to
+check that you have the right message.
+
+00:00:43.000 --> 00:00:47.450
+If your organisation blocks custom add-ins, open the
+local browser address.
+
+00:00:47.450 --> 00:00:53.028
+If you skipped automatic startup, double click Start
+MailDates and leave the launcher running.
+
+00:00:53.533 --> 00:00:58.572
+To turn off automatic startup and stop the helper, run
+Disable automatic startup.
+
+00:00:58.572 --> 00:01:00.812
+You can also remove the certificate.
+
+00:01:00.812 --> 00:01:03.860
+The next video shows how to save and share dates.

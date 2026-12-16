@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:02.753
+MailDates runs on sixty-four bit Windows.
+
+00:00:02.753 --> 00:00:07.796
+Open classic Outlook first, and check that your
+mailbox and calendar are working.
+
+00:00:08.333 --> 00:00:13.212
+Install the current long term support version of
+Node.js, including npm.
+
+00:00:13.212 --> 00:00:16.804
+Open a new PowerShell window and check both versions.
+
+00:00:17.333 --> 00:00:19.410
+Install Git for Windows if needed.
+
+00:00:19.410 --> 00:00:21.608
+Open PowerShell in a private folder.
+
+00:00:21.608 --> 00:00:26.188
+Run the three commands in the README to download
+MailDates and begin setup.
+
+00:00:26.733 --> 00:00:27.753
+Read the prompt.
+
+00:00:27.753 --> 00:00:32.849
+If your organisation permits both changes and you
+agree, type Y and press Enter.
+
+00:00:32.849 --> 00:00:35.652
+You can decline and use the browser instead.
+
+00:00:36.200 --> 00:00:39.311
+Let setup finish downloading and checking the model.
+
+00:00:39.311 --> 00:00:43.199
+If the download stops, run Enable Outlook add-in again
+to resume.
+
+00:00:43.733 --> 00:00:47.833
+If Windows asks for confirmation, check the
+certificate for localhost.
+
+00:00:47.833 --> 00:00:52.460
+Once you approve, setup starts the helper and
+registers it for future sign-ins.
+
+00:00:53.000 --> 00:00:56.073
+Find the manifest XML file in the project folder.
+
+00:00:56.073 --> 00:00:59.271
+In the next video, you will add it to Outlook once.
+
+00:00:59.271 --> 00:01:01.215
+You can close the setup window.

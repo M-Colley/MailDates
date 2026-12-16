@@ -151,3 +151,17 @@ test("keeps noon, named months and weeks separate from greetings and signatures"
   assert.equal(dates[1].end, "2027-04-19");
   assert.equal(dates[2].month, true);
 });
+
+test("first thing keeps the specified day and original evidence", () => {
+  for (const body of [
+    "Send the form by 14 June, first thing.",
+    "First thing on 14 June.",
+    "Send it on 14 June, first thing. Meet on 19 June.",
+  ]) {
+    const rows = anchors(body, received, "Forms 2027");
+    assert.equal(rows[0].start, "2027-06-14");
+    assert.match(rows[0].quote, /first thing/i);
+    assert.ok(body.includes(rows[0].quote));
+    if (body.includes("19 June")) assert.equal(rows[1].start, "2027-06-19");
+  }
+});

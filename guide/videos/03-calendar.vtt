@@ -1,0 +1,88 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:03.713
+Here is a workshop example with simulated calendar
+saves.
+
+00:00:03.713 --> 00:00:07.967
+Select a message in classic Outlook or paste the text
+into MailDates.
+
+00:00:08.467 --> 00:00:09.963
+Check the received date.
+
+00:00:09.963 --> 00:00:12.831
+MailDates uses it to interpret relative dates.
+
+00:00:12.831 --> 00:00:16.447
+Select Find dates to process the message on this
+computer.
+
+00:00:17.000 --> 00:00:19.426
+Review the two deadlines and the workshop.
+
+00:00:19.426 --> 00:00:21.909
+Clear any checkbox to skip that suggestion.
+
+00:00:21.909 --> 00:00:24.681
+Open the first row to compare it with the email.
+
+00:00:25.200 --> 00:00:26.487
+Rename this deadline.
+
+00:00:26.487 --> 00:00:29.612
+Matching start and end times mark a single instant.
+
+00:00:29.612 --> 00:00:32.125
+The deadline stays free on your calendar.
+
+00:00:32.125 --> 00:00:32.860
+Select Done.
+
+00:00:33.400 --> 00:00:35.541
+Give this group a name you can share.
+
+00:00:35.541 --> 00:00:38.956
+Check the destination calendar, then select Add to
+Outlook.
+
+00:00:38.956 --> 00:00:41.849
+This creates appointments without inviting anyone.
+
+00:00:42.400 --> 00:00:43.988
+The appointments are saved.
+
+00:00:43.988 --> 00:00:46.694
+Suppose the workshop moves from ten to eleven.
+
+00:00:46.694 --> 00:00:51.340
+Edit and save that appointment in Outlook, then open
+Saved groups in MailDates.
+
+00:00:51.867 --> 00:00:53.824
+Select Design workshop 2027.
+
+00:00:53.824 --> 00:00:58.439
+MailDates reads the saved appointments from the
+original calendar.
+
+00:00:59.000 --> 00:01:01.818
+If the group is already open, select Refresh.
+
+00:01:01.818 --> 00:01:03.635
+Check the revised start time.
+
+00:01:03.635 --> 00:01:05.764
+The workshop now starts at eleven.
+
+00:01:06.267 --> 00:01:08.426
+Review the events and locations.
+
+00:01:08.426 --> 00:01:10.113
+Notes are off by default.
+
+00:01:10.113 --> 00:01:12.475
+Choose Download ICS to save a copy.
+
+00:01:12.475 --> 00:01:14.972
+Export again if the schedule changes.

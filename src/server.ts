@@ -1,8 +1,15 @@
 import http from "node:http";
 import https from "node:https";
-import { readFileSync, existsSync } from "node:fs";
+import {
+  readFileSync,
+  existsSync,
+  writeFileSync,
+  unlinkSync,
+  mkdirSync,
+} from "node:fs";
 import { join } from "node:path";
-import { homedir } from "node:os";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
 import { execFile } from "node:child_process";
 import { service } from "./api.ts";
 const root = join(import.meta.dirname, "../public");
@@ -101,52 +108,136 @@ export function handler(origin: string, run = service()): http.RequestListener {
     }
   };
 }
-if (import.meta.main) {
+
+// Start a single shared service for both interfaces. Administrative requests
+// are restricted to the loopback HTTP listener and the per-launch secret.
+export async function startServer({
+  background = false,
+  dir = join(import.meta.dirname, "../data"),
+  port = 3442,
+  tlsPort = 3443,
+} = {}) {
   const app = service();
-  const local = "http://127.0.0.1:3442";
-  const web = http.createServer(handler(local, app));
-  web.on("error", () => {
-    console.error(
-      "Cannot start MailDates on port 3442. Check for another running copy.",
-    );
-    process.exitCode = 1;
+  const state = join(dir, "background.json");
+  const token = randomBytes(32).toString("hex");
+  let secure: https.Server | undefined;
+  const local = "http://127.0.0.1:" + port;
+  const routes = handler(local, app);
+  let registered = false;
+  function cleanup() {
+    if (!registered) return;
+    registered = false;
+    try {
+      if (JSON.parse(readFileSync(state, "utf8")).token === token)
+        unlinkSync(state);
+    } catch {
+      /* State may have been removed by the user. */
+    }
+  }
+  function stop() {
+    cleanup();
+    secure?.close();
+    web.close();
+  }
+  const web = http.createServer((req, res) => {
+    if (req.headers.host === new URL(local).host) {
+      if (req.url === "/health" && req.method === "GET") {
+        res.writeHead(200, {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        });
+        res.end(
+          JSON.stringify({
+            app: "MailDates",
+            pid: process.pid,
+            https: !!secure?.listening,
+            background,
+          }),
+        );
+        return;
+      }
+      if (req.url === "/shutdown" && req.method === "POST" && background) {
+        const ok =
+          registered &&
+          !req.headers.origin &&
+          req.headers["x-maildates-token"] === token;
+        if (!ok) {
+          res.writeHead(403).end();
+          return;
+        }
+        res
+          .writeHead(200, { "Content-Type": "application/json" })
+          .end('{"stopping":true}');
+        stop();
+        return;
+      }
+    }
+    routes(req, res);
   });
-  web.listen(3442, "127.0.0.1", () => {
-    console.log("MailDates is running at " + local + ". Press Ctrl+C to stop.");
+  try {
+    const cert = join(dir, "localhost.crt"),
+      key = join(dir, "localhost.key");
+    if (existsSync(cert) && existsSync(key)) {
+      try {
+        secure = https.createServer(
+          { cert: readFileSync(cert), key: readFileSync(key) },
+          handler("https://localhost:" + tlsPort, app),
+        );
+        secure.listen(tlsPort, "127.0.0.1");
+        await once(secure, "listening");
+      } catch (err) {
+        if (background) throw err;
+        console.error(
+          "Cannot start the HTTPS pane. Check port 3443 and the local certificate.",
+        );
+      }
+    } else if (background) {
+      throw new Error("Run Enable Outlook add-in.cmd to complete setup.");
+    }
+    web.listen(port, "127.0.0.1");
+    await once(web, "listening");
+    if (background) {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(state, JSON.stringify({ pid: process.pid, token }), {
+        mode: 0o600,
+      });
+      registered = true;
+      process.once("exit", cleanup);
+      web.once("close", () => {
+        process.off("exit", cleanup);
+        cleanup();
+      });
+    }
+    return { web, secure, stop };
+  } catch (err) {
+    stop();
+    throw err;
+  }
+}
+
+if (import.meta.main) {
+  try {
+    const { secure } = await startServer({
+      background: process.argv.includes("--background"),
+    });
+    const local = "http://127.0.0.1:3442/";
+    console.log("MailDates is running at " + local + " Press Ctrl+C to stop.");
+    if (secure?.listening)
+      console.log("Outlook task pane at https://localhost:3443/taskpane.html");
     if (process.argv.includes("--open"))
       execFile(
         "rundll32.exe",
-        ["url.dll,FileProtocolHandler", local + "/"],
+        ["url.dll,FileProtocolHandler", local],
         { windowsHide: true },
         (error) => {
           if (error) console.log("Open " + local + " in your browser.");
         },
       );
-    const dir = join(homedir(), ".office-addin-dev-certs");
-    const cert = join(dir, "localhost.crt"),
-      key = join(dir, "localhost.key");
-    if (existsSync(cert) && existsSync(key)) {
-      try {
-        const secure = https.createServer(
-          { cert: readFileSync(cert), key: readFileSync(key) },
-          handler("https://localhost:3443", app),
-        );
-        secure.on("error", () =>
-          console.error("Cannot open add-in port 3443. Browser mode is ready."),
-        );
-        secure.listen(3443, "127.0.0.1", () =>
-          console.log(
-            "Outlook task pane at https://localhost:3443/taskpane.html",
-          ),
-        );
-      } catch {
-        console.error(
-          "Cannot read the local Office certificate. Browser mode is ready.",
-        );
-      }
-    } else
-      console.log(
-        "Browser mode. To enable the optional Outlook button, see README.md.",
-      );
-  });
+  } catch (err) {
+    console.error(
+      "Cannot start MailDates. Check for a running copy and review the setup guide.",
+      err instanceof Error ? err.message : "",
+    );
+    process.exitCode = 1;
+  }
 }

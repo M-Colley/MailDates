@@ -1,19 +1,24 @@
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { lstat, mkdir, rename } from "node:fs/promises";
-import { join } from "node:path";
+import { lstat, mkdir, rename, writeFile } from "node:fs/promises";
+import {
+  directory,
+  selection,
+  selectedModel,
+  modelById,
+} from "../src/catalog.ts";
 import { pipeline } from "node:stream/promises";
 import { setTimeout as wait } from "node:timers/promises";
 
-const directory = join(import.meta.dirname, "..", "models");
-const model = join(directory, "qwen3-4b.gguf");
+const requested = import.meta.main ? process.argv[2] : undefined;
+const {
+  path: model,
+  name,
+  url,
+  size,
+  sha256,
+} = requested ? modelById(requested) : selectedModel();
 const partial = model + ".part";
-const url =
-  "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf?download=true";
-const size = 2_497_281_120;
-const sha256 =
-  "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597";
-
 async function fileSize(path) {
   try {
     const info = await lstat(path);
@@ -32,7 +37,7 @@ function invalid(path) {
 }
 
 async function verify(path) {
-  console.log("Checking the Qwen3 4B model against its SHA-256 digest...");
+  console.log(`Checking the ${name} model against its SHA-256 digest...`);
   if ((await fileSize(path)) !== size) throw invalid(path);
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(path)) hash.update(chunk);
@@ -72,7 +77,7 @@ async function download(offset) {
         if (Date.now() >= next || received === size) {
           const percent = Math.floor((100 * received) / size);
           console.log(
-            `Qwen3 4B   ${percent}%   ${Math.floor(received / 1e6)} of ${Math.ceil(size / 1e6)} MB`,
+            `${name}   ${percent}%   ${Math.floor(received / 1e6)} of ${Math.ceil(size / 1e6)} MB`,
           );
           next = Date.now() + 5000;
         }
@@ -88,7 +93,7 @@ export async function ensureModel() {
   if ((await fileSize(model)) !== null) return verify(model);
   await mkdir(directory, { recursive: true });
   console.log(
-    "Downloading Qwen3 4B Instruct 2507 (2.50 GB) from Hugging Face.",
+    `Downloading ${name} (${(size / 1e9).toFixed(2)} GB) from Hugging Face.`,
   );
   for (let attempt = 1; ; attempt++) {
     const offset = (await fileSize(partial)) ?? 0;
@@ -115,6 +120,10 @@ export async function ensureModel() {
 if (import.meta.main) {
   try {
     await ensureModel();
+    if (requested) {
+      await writeFile(selection, requested + "\n");
+      console.log(name + " selected. Restart MailDates to use this model.");
+    }
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;
